@@ -114,7 +114,11 @@ SOURCES_ASM += $(LCHDR_LZMA)/Asm/arm64/LzmaDecOpt.S
 COREFLAGS += -DZ7_LZMA_DEC_OPT
 endif
 
-COREFLAGS += -ffast-math -DHAVE_LIBRETRO -DNO_FRONTEND -DANDROID -DREARMED
+# -O3: what the top-level Makefile's CFLAGS_OPT gives a clang build on every
+# other platform (gcc gets -Ofast). Without it the Android core was built at
+# the NDK's own -O2; ndk-build puts LOCAL_CFLAGS after its defaults, so this
+# -O3 wins.
+COREFLAGS += -O3 -ffast-math -DHAVE_LIBRETRO -DNO_FRONTEND -DANDROID -DREARMED
 COREFLAGS += -DP_HAVE_MMAP=1 -DP_HAVE_PTHREAD=1 -DP_HAVE_POSIX_MEMALIGN=1
 
 ifeq ($(USE_LIBRETRO_VFS),1)
