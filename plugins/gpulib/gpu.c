@@ -1162,8 +1162,9 @@ long GPUfreeze(uint32_t type, GPUFreeze_t *freeze, uint16_t **vram_ptr)
       for (i = 8; i > 2; i--)
         GPUwriteStatus((i << 24) | freeze->ulControl[i]);
       // regs is a cache of the last write per command, which is what decides
-      // whether the next write takes effect, so it comes back as it was saved.
-      memcpy(gpu.regs + 2, freeze->ulControl + 2, sizeof(gpu.regs) - 2 * sizeof(gpu.regs[0]));
+      // whether the next write takes effect, so it comes back as it was saved,
+      // the two reset commands included: a save right after a load gives them.
+      memcpy(gpu.regs, freeze->ulControl, sizeof(gpu.regs));
       if (freeze->ulControl[GF_MAGIC] == GPULIB_FREEZE_MAGIC) {
         uint32_t f = freeze->ulControl[GF_FLAGS];
         gpu.frameskip.last_flip_frame = freeze->ulControl[GF_FLIP];

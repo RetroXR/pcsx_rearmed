@@ -819,7 +819,9 @@ int SaveState(const char *file) {
 	misc->gpuSr = HW_GPU_STATUS;
 	misc->frame_counter = frame_counter;
 	misc->CdromFrontendId = CdromFrontendId;
-	misc->save_counter = ++save_counter;
+	// Not counted up here: a save made right after a load must be the state
+	// that was loaded, byte for byte.
+	misc->save_counter = save_counter;
 	misc->subCycle = psxRegs.subCycle;
 	misc->mcd_flag[0] = McdFlag[0];
 	misc->mcd_flag[1] = McdFlag[1];
