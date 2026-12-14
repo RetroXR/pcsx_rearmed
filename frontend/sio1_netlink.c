@@ -194,7 +194,7 @@ static void nl_send(uint64_t tick, u8 type, u8 value, u8 want)
 	msg[1] = (u8)nl_self_id;
 	msg[4] = value;
 	msg[5] = want;
-	nl_link->send(nl_handle, tick, RETRO_LINK_BROADCAST, msg, sizeof(msg));
+	nl_link->send_msg(nl_handle, tick, RETRO_LINK_BROADCAST, msg, sizeof(msg));
 }
 
 /* Advance to `request`, and not a tick short of it.
@@ -386,7 +386,7 @@ static void nl_drain(void)
 	 * that is full now is not full for long. */
 	while (nl_pending_count < NL_PENDING_MAX) {
 		len = sizeof(msg);
-		if (!nl_link->recv(nl_handle, &tick, &from, msg, &len))
+		if (!nl_link->recv_msg(nl_handle, &tick, &from, msg, &len))
 			break;
 		if (len == NL_MSG_SIZE && (msg[0] == NL_BYTE || msg[0] == NL_LINES))
 			nl_queue(tick, msg[0], msg[4], msg[5]);
