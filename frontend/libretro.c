@@ -234,7 +234,12 @@ static bool axis_bounds_modifier;
 
 //Dummy functions
 bool retro_load_game_special(unsigned game_type, const struct retro_game_info *info, size_t num_info) { return false; }
-void retro_unload_game(void) {}
+void retro_unload_game(void)
+{
+   // The port leaves the bus here, where a detach is allowed.
+   sio1NetlinkDetach();
+   link_attached = false;
+}
 static int vout_open(void) { return 0; }
 static void vout_close(void) {}
 static int snd_init(void) { return 0; }
@@ -3213,8 +3218,6 @@ static void update_variables(bool in_flight)
       // exactly as it can on the desk.
       bool want = get_bool_variable("pcsx_rearmed_link_cable");
 
-      sio1NetlinkSetFrameEdges(get_bool_variable("pcsx_rearmed_link_frame_edges"));
-
       if (want != link_attached)
       {
          if (want)
@@ -3712,10 +3715,26 @@ void retro_run(void)
    if (memcard_insert_pending)
       apply_memcard_inserted();
 
-   psxRegs.stop = 0;
-   sio1NetlinkFrameBegin();
-   psxCpu->Execute(&psxRegs);
-   sio1NetlinkFrameEnd();
+   if (sio1NetlinkFrameBegin())
+   {
+      // Linked: a fixed span of emulated time, not a VBlank to VBlank frame.
+      // The VBlank still stops the CPU, so it is started again until the span
+      // is done.
+      do
+      {
+         psxRegs.stop = 0;
+         psxCpu->Execute(&psxRegs);
+      } while (!sio1NetlinkFrameDone());
+      sio1NetlinkFrameEnd();
+      // Hand over the sound made since the last VBlank too, so that nothing
+      // is left in the mixing buffer, which a savestate does not hold.
+      SPU_async(psxRegs.cycle, 1);
+   }
+   else
+   {
+      psxRegs.stop = 0;
+      psxCpu->Execute(&psxRegs);
+   }
    PocketStationFrame();
 
    if (pl_rearmed_cbs.fskip_dirty) {
@@ -4187,7 +4206,10 @@ void retro_init(void)
       static struct retro_link_interface link;
 
       memset(&link, 0, sizeof(link));
-      if (environ_cb(RETRO_ENVIRONMENT_GET_LINK_INTERFACE, &link))
+      link.interface_version = RETRO_LINK_INTERFACE_VERSION;
+      link.ports = sio1NetlinkPorts();
+      if (environ_cb(RETRO_ENVIRONMENT_GET_LINK_INTERFACE, &link)
+            && link.interface_version >= 1)
          link_interface = &link;
    }
 

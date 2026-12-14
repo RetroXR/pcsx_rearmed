@@ -1,0 +1,25 @@
+# Two PlayStations run WipEout (USA) over the link cable. Each skips the intro
+# and chooses TWO PLAYER; console 0 first, console 1 sixty frames later. The
+# two then link up and stay in contact through the race menus, console 0 on
+# the class and console 1 on the team. During the menus the cable is pulled
+# and plugged back in, then console 1 is reset, which
+# leaves console 0 waiting on the link.
+#
+# Binds pcsx (pcsx_rearmed_libretro.so), disc (WipEout (USA), a CHD) and sys
+# (a folder with the PlayStation BIOS scph5501.bin).
+system sys
+console 0 core=pcsx rom=disc
+console 1 core=pcsx rom=disc
+option 0 pcsx_rearmed_netplay_deterministic enabled
+option 1 pcsx_rearmed_netplay_deterministic enabled
+input 0 0 wipeout_c0.inp
+input 1 0 wipeout_c1.inp
+0 cable 0:0 1:0
+2500 checkpoint players
+2761 save mid
+2800 checkpoint linked
+2900 uncable 0:0
+2960 cable 0:0 1:0
+2990 checkpoint plugged
+3000 reset 1
+3100 end

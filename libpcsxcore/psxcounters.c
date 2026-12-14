@@ -609,6 +609,8 @@ s32 psxRcntFreeze( void *f, s32 Mode )
 
     if (Mode == 0)
     {
+        u32 nexts = psxRegs.psxNextsCounter, next = psxRegs.psxNextCounter;
+
         rcnts[3].rate = 1;
         for( i = 0; i < CounterQuantity - 1; ++i )
         {
@@ -629,6 +631,18 @@ s32 psxRcntFreeze( void *f, s32 Mode )
         }
         scheduleRcntBase();
         psxRcntSet();
+
+        // psxRcntSet schedules from the cycle of the load. Where that is the
+        // same moment the state had scheduled, put back the state's own
+        // reckoning of it, so that a save right after the load is the state
+        // that was loaded. A frame need not end where the event was last set.
+        if (nexts + next == psxRegs.psxNextsCounter + psxRegs.psxNextCounter)
+        {
+            psxRegs.psxNextsCounter = nexts;
+            psxRegs.psxNextCounter = next;
+            psxRegs.intCycle[PSXINT_RCNT].sCycle = nexts;
+            psxRegs.intCycle[PSXINT_RCNT].cycle = next;
+        }
     }
 
     return 0;

@@ -29,12 +29,14 @@
 void sio1NetlinkAttach(const struct retro_link_interface *link, unsigned port);
 void sio1NetlinkDetach(void);
 
-/* Either side of the CPU running one frame; see nl_frame_end. */
-void sio1NetlinkFrameBegin(void);
-void sio1NetlinkFrameEnd(void);
+/* The port list given with RETRO_ENVIRONMENT_GET_LINK_INTERFACE. */
+const struct retro_link_port_info *const *sio1NetlinkPorts(void);
 
-/* Whether FrameBegin/FrameEnd hold the port to the frame; see nl_frame_end.
- * On by default (pcsx_rearmed_link_frame_edges). */
-void sio1NetlinkSetFrameEdges(int on);
+/* A frame of a fixed span while the port is attached. FrameBegin makes the
+ * frame-start advance and returns non-zero when the frame is linked; the CPU
+ * then runs until FrameDone, and FrameEnd makes the frame-end publish. */
+int sio1NetlinkFrameBegin(void);
+int sio1NetlinkFrameDone(void);
+void sio1NetlinkFrameEnd(void);
 
 #endif /* __SIO1_NETLINK_H__ */
